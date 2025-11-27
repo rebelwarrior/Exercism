@@ -1,0 +1,112 @@
+#
+module ForthInstructions
+  extend self
+
+  # The Names Component
+  def execute(instruction : String, data_stack)
+    case instruction
+    # when custom_instruction.inclue?(instruction)
+    #   execute_custom(instruction, data_stack)
+    when /[0-9]/; f_num(instruction, data_stack)
+    when /\+/i;   f_add(data_stack)
+    when /-/i;    f_sub(data_stack)
+    when /\*/i;   f_mult(data_stack)
+    when /\//i;   f_div(data_stack)
+    when /dup/i;  f_dup(data_stack)
+    when /drop/i; f_drop(data_stack)
+    when /swap/i; f_swap(data_stack)
+    when /over/i; f_over(data_stack)
+    when /:/i;    f_create(data_stack)
+    else
+      raise(ArgumentError.new)
+    end
+    # puts data_stack.inspect
+    data_stack
+  end
+
+  def f_num(instruction, data_stack)
+    data_stack.push(instruction.to_i)
+    data_stack
+  end
+
+  def f_add(data_stack)
+    a = data_stack.pop.to_i
+    b = data_stack.pop.to_i 
+    data_stack.push(b + a)
+    data_stack
+  end
+
+  def f_sub(data_stack)
+    a = data_stack.pop.to_i
+    b = data_stack.pop.to_i 
+    data_stack.push(b - a)
+    data_stack
+  end
+
+  def f_mult(data_stack)
+    a = data_stack.pop.to_i
+    b = data_stack.pop.to_i 
+    data_stack.push(b * a)
+    data_stack
+  end
+
+  def f_div(data_stack)
+    a = data_stack.pop.to_i
+    b = data_stack.pop.to_i 
+    data_stack.push(b // a)
+    data_stack
+  end
+
+  def f_dup(data_stack)
+    data_stack.push(data_stack[-1])
+    data_stack
+  end
+
+  def f_drop(data_stack)
+    data_stack.pop
+    data_stack
+  end
+
+  def f_swap(data_stack)
+    a = data_stack.pop
+    b = data_stack.pop
+    data_stack.push(a)
+    data_stack.push(b)
+    data_stack
+  end
+
+  def f_over(data_stack)
+    data_stack.push(data_stack[-2])
+    data_stack
+  end
+
+  def f_create(data_stack)
+  end
+end
+
+
+module Forth 
+  extend self 
+  include ForthInstructions 
+
+  def evaluate(words : String)
+    data_stack = [] of Int32
+    words.gsub(";", "; ").split(" ").each do |instruction|
+      data_stack = ForthInstructions.execute(instruction, data_stack)
+    end 
+    # stack = words.gsub(";", "; ").split(" ")
+    # loop do 
+    #   break if stack.size < 1
+    #   instruction = stack.pop?.to_s
+    #   data_stack = ForthInstructions.execute(instruction, data_stack)
+    # end
+    data_stack
+  end
+end
+
+
+
+
+
+
+
